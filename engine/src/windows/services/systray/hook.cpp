@@ -46,7 +46,7 @@ constexpr ULONGLONG ALERT_MS = 10000;
 constexpr ULONGLONG PROPS_SYNC_MS = 1000;
 constexpr ULONGLONG IDLE_PROPS_SYNC_MS = 5000;
 constexpr UINT ANNOUNCE_DELAY_MS = 1500;
-constexpr UINT FORWARD_TIMEOUT_MS = 500;
+constexpr UINT FORWARD_TIMEOUT_MS = 100;
 constexpr ULONGLONG READD_GRACE_MS = 30000;
 constexpr ULONGLONG BRIEF_FRONT_MS = 8000;
 
@@ -465,9 +465,11 @@ LRESULT HookWindow::onCopyData(WPARAM wParam, LPARAM lParam) {
 	if (this->explorerWindow() == nullptr) {
 		answer = wire.message != NIM_SETVERSION || wire.nid.uVersion <= NOTIFYICON_VERSION_4;
 	} else {
-		answer = this->forward(WM_COPYDATA, wParam, lParam).value_or(FALSE);
+		auto forwarded = this->forward(WM_COPYDATA, wParam, lParam);
 
-		if (wire.message == NIM_ADD && answer == FALSE && GetTickCount64() < this->readdGraceUntil) {
+		answer = forwarded.value_or(FALSE);
+
+		if (wire.message == NIM_ADD && forwarded.has_value() && answer == FALSE && GetTickCount64() < this->readdGraceUntil) {
 			std::vector<char> copy(data->cbData);
 			std::memcpy(copy.data(), data->lpData, data->cbData);
 
