@@ -29,7 +29,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: engine/.toolchain
-          key: qsw-toolchain-v3-${{ hashFiles('engine/windows/env.sh', 'engine/windows/toolchain.sh') }}
+          key: qsw-toolchain-v4-${{ hashFiles('engine/windows/env.sh', 'engine/windows/toolchain.sh') }}
 
       - name: Setup Windows cross-toolchain
         run: |
@@ -40,9 +40,9 @@ jobs:
             aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 -O "$QSW_TOOLCHAIN/qt"
           fi
           if [ ! -d "$QT_WIN" ]; then
-            aqt install-qt windows desktop "$QT_VERSION" win64_msvc2022_64 --use-official-installer -m qt5compat qtimageformats qtpositioning qtshadertools qtsvg -O "$QSW_TOOLCHAIN/qt" || {
-              echo "=== Available modules ==="
-              aqt list-qt windows desktop --modules "$QT_VERSION" win64_msvc2022_64
+            aqt install-qt windows desktop "$QT_VERSION" win64_msvc2022_64 -m all -O "$QSW_TOOLCHAIN/qt" || {
+              echo "=== Available archives ==="
+              aqt list-qt windows desktop --archives "$QT_VERSION" win64_msvc2022_64
               exit 1
             }
           fi
