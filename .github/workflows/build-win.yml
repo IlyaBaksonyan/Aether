@@ -29,27 +29,25 @@ jobs:
         uses: actions/cache@v4
         with:
           path: engine/.toolchain
-          key: qsw-toolchain-v4-${{ hashFiles('engine/windows/env.sh', 'engine/windows/toolchain.sh') }}
+          key: qsw-toolchain-v5-${{ hashFiles('engine/windows/env.sh', 'engine/windows/toolchain.sh') }}
 
       - name: Setup Windows cross-toolchain
         run: |
           chmod +x engine/windows/*.sh engine/windows/*.py
           . engine/windows/env.sh
           mkdir -p "$QSW_TOOLCHAIN/qt"
-          if [ ! -d "$QT_HOST" ]; then
-            aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 -O "$QSW_TOOLCHAIN/qt"
+          if [ ! -f "$QT_HOST/bin/qsb" ]; then
+            aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 -m qtshadertools -O "$QSW_TOOLCHAIN/qt"
           fi
           if [ ! -d "$QT_WIN" ]; then
-            aqt install-qt windows desktop "$QT_VERSION" win64_msvc2022_64 -m all -O "$QSW_TOOLCHAIN/qt" || {
-              echo "=== Available archives ==="
-              aqt list-qt windows desktop --archives "$QT_VERSION" win64_msvc2022_64
-              exit 1
-            }
+            aqt install-qt windows desktop "$QT_VERSION" win64_msvc2022_64 -m all -O "$QSW_TOOLCHAIN/qt"
           fi
           engine/windows/toolchain.sh
 
       - name: Build qs.exe and qsw.exe
-        run: engine/windows/build.sh
+        run: |
+          rm -rf engine/build/windows
+          engine/windows/build.sh
 
       - name: Package Windows release
         run: engine/windows/package.sh
