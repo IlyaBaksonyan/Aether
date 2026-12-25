@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  XWIN_ACCEPT_LICENSE: "1"
+  XWIN_ACCEPT_LICENSE: "true"
 
 jobs:
   build:
