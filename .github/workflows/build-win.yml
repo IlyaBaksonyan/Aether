@@ -18,7 +18,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang llvm lld cmake ninja-build python3 curl git zip
+          sudo apt-get install -y clang llvm lld cmake ninja-build python3 curl git zip libegl1 libgl1
 
       - name: Install xwin and aqtinstall
         run: |
