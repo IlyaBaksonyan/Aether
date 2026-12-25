@@ -1,0 +1,46 @@
+name: Build Windows Quickshell
+
+on:
+  push:
+    branches:
+      - fix/tray-hook-yield-deadlock
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm lld cmake ninja-build python3 curl git zip
+
+      - name: Install xwin and aqtinstall
+        run: |
+          cargo install xwin --locked
+          pipx install git+https://github.com/miurahr/aqtinstall
+
+      - name: Cache toolchain
+        uses: actions/cache@v4
+        with:
+          path: engine/.toolchain
+          key: qsw-toolchain-${{ hashFiles('engine/windows/env.sh', 'engine/windows/toolchain.sh') }}
+
+      - name: Setup Windows cross-toolchain
+        run: |
+          chmod +x engine/windows/*.sh engine/windows/*.py
+          engine/windows/toolchain.sh
+
+      - name: Build qs.exe and qsw.exe
+        run: engine/windows/build.sh
+
+      - name: Package Windows release
+        run: engine/windows/package.sh
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quickshell-windows-x64
+          path: engine/dist/*.zip
