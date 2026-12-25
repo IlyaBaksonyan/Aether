@@ -6,6 +6,9 @@ on:
       - fix/tray-hook-yield-deadlock
   workflow_dispatch:
 
+env:
+  XWIN_ACCEPT_LICENSE: "1"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,17 +23,22 @@ jobs:
       - name: Install xwin and aqtinstall
         run: |
           cargo install xwin --locked
-          pipx install git+https://github.com/miurahr/aqtinstall
+          pipx install git+https://github.com
 
       - name: Cache toolchain
         uses: actions/cache@v4
         with:
           path: engine/.toolchain
-          key: qsw-toolchain-${{ hashFiles('engine/windows/env.sh', 'engine/windows/toolchain.sh') }}
+          key: qsw-toolchain-v2-${{ hashFiles('engine/windows/env.sh', 'engine/windows/toolchain.sh') }}
 
       - name: Setup Windows cross-toolchain
         run: |
           chmod +x engine/windows/*.sh engine/windows/*.py
+          . engine/windows/env.sh
+          mkdir -p "$QSW_TOOLCHAIN/qt"
+          if [ ! -d "$QT_HOST" ]; then
+            aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 -O "$QSW_TOOLCHAIN/qt"
+          fi
           engine/windows/toolchain.sh
 
       - name: Build qs.exe and qsw.exe
